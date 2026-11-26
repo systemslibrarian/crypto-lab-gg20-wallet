@@ -411,7 +411,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // The malicious branch: Phase-5 detects the deviation and the run aborts.
   await page.locator('#cheat').check();
   await page.locator('#sign-run').click();
-  await expect(page.locator('[role="alert"]')).toContainText('Identifiable abort');
+  await expect(page.getByRole('alert')).toContainText('Signing aborted: Phase-5 consistency check failed');
+  await expect(page.locator('#sign-verify')).toBeDisabled();
   await scan(page, `${theme} / identifiable abort`);
 
   await page.locator('#cheat').uncheck();
