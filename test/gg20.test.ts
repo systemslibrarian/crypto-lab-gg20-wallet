@@ -145,7 +145,9 @@ test('malicious Party 2 (inconsistent Γ₂) is detected and aborts', async () =
   const jointPub = pointAddHex(p1.X, p2.X);
   const digest = await sha256Bytes('cheat attempt');
   const res = gg20Sign({ p1, p2, jointPub }, digest, true);
-  assert.equal(res.verified, false);
+  for (const name of ['s1', 's2', 's', 'signatureHex', 'verified']) {
+    assert.equal(Object.hasOwn(res, name), false, `${name} must be absent after an abort`);
+  }
   assert.ok(res.abortReason && res.abortReason.length > 0);
 });
 
@@ -178,15 +180,14 @@ test('Phase-5 checks catch the cheat themselves — not the `cheat` flag', async
   assert.ok(res.abortReason?.includes('Phase-5'));
 });
 
-test('the Phase-5 verdict agrees with signature verification on every run', async () => {
-  // The detection story is only honest if the checks and the final verify never
-  // disagree. Neither is allowed to be a proxy for the other.
+test('only runs passing both Phase-5 checks produce a verifiable signature', async () => {
   const p1 = await makeParty();
   const p2 = await makeParty();
   const jointPub = pointAddHex(p1.X, p2.X);
   for (const cheat of [false, true, false, true]) {
     const res = gg20Sign({ p1, p2, jointPub }, await sha256Bytes(`agree ${cheat}`), cheat);
-    assert.equal(res.checks.ok, res.verified);
+    assert.equal(res.checks.ok, !cheat);
+    assert.equal(res.verified, res.checks.ok ? true : undefined);
   }
 });
 

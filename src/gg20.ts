@@ -69,15 +69,22 @@ export type SignResult = {
   sigma2: bigint; // P2's additive share of σ          (never leaves P2)
   R: string; // R = δ⁻¹·Γ  = k⁻¹·G
   r: bigint;
+  checks: Phase5Checks;
+} & ({
+  abortReason: string;
+  s1?: never;
+  s2?: never;
+  s?: never;
+  signatureHex?: never;
+  verified?: never;
+} | {
+  abortReason?: undefined;
   s1: bigint;
   s2: bigint;
   s: bigint;
   signatureHex: string;
   verified: boolean;
-  /** Phase-5 identities, evaluated on every run — honest or not. */
-  checks: Phase5Checks;
-  abortReason?: string;
-};
+});
 
 export const ORDER = secp256k1.Point.Fn.ORDER;
 export const BASE = secp256k1.Point.BASE;
@@ -411,20 +418,7 @@ export const gg20Sign = (
   const r = pointX(Rhex);
   if (r === 0n) throw new Error('r = 0 (negligible) — restart signing');
 
-  const e = mod(BigInt(`0x${hex(digest)}`), ORDER);
-  const s1 = mod(e * k1 + r * sigma1, ORDER);
-  const s2 = mod(e * k2 + r * sigma2, ORDER);
-  let s = mod(s1 + s2, ORDER);
-  if (s === 0n) throw new Error('s = 0 (negligible) — restart signing');
-  if (s > HALF_ORDER) s = ORDER - s; // BIP-146 low-S
-
-  const signatureHex = `${to32Hex(r)}${to32Hex(s)}`;
-  const verified = verifySignature(signatureHex, digest, d.jointPub);
-
-  // Phase 5 — run the consistency identities before trusting the output. These
-  // depend only on the values the protocol actually produced; nothing here
-  // consults the `cheat` flag, so the verdict below cannot agree with the
-  // narration while disagreeing with the math.
+  // Check both identities before computing any signature share.
   const kRPoint = mulSafe(R, k1).add(mulSafe(R, k2));
   const sigmaRPoint = mulSafe(R, sigma1).add(mulSafe(R, sigma2));
   const jointPubPoint = secp256k1.Point.fromHex(d.jointPub);
@@ -438,34 +432,32 @@ export const gg20Sign = (
     ok: kROk && sigmaROk
   };
 
-  const failed = [
-    ...(kROk ? [] : ['Σ kᵢ·R ≠ G — the revealed Γ does not match the γ used in MtA, so R is not k⁻¹·G']),
-    ...(sigmaROk ? [] : ['Σ σᵢ·R ≠ X — the σ shares do not multiply out to k·x against this R'])
-  ];
-
-  const abortReason = checks.ok
-    ? undefined
-    : `Phase-5 consistency check failed: ${failed.join('; ')}. The protocol aborts here — it does not need to wait for the signature to fail verification. This is detection, not attribution: naming the deviating party requires the ZK proof attached to each Phase-5 broadcast (Exhibit 7), which this demo documents rather than implements.`;
-
-  return {
-    cheat,
-    Gamma1: hex(Gamma1.toBytes(true)),
-    Gamma2: hex(Gamma2.toBytes(true)),
-    delta1,
-    delta2,
-    delta,
-    sigma1,
-    sigma2,
-    R: Rhex,
-    r,
-    s1,
-    s2,
-    s,
-    signatureHex,
-    verified,
-    checks,
-    abortReason
+  const transcript = {
+    cheat, Gamma1: hex(Gamma1.toBytes(true)), Gamma2: hex(Gamma2.toBytes(true)),
+    delta1, delta2, delta, sigma1, sigma2, R: Rhex, r, checks
   };
+  if (!checks.ok) {
+    const failed = [
+      ...(kROk ? [] : ['Σ kᵢ·R ≠ G — the revealed Γ does not match the γ used in MtA, so R is not k⁻¹·G']),
+      ...(sigmaROk ? [] : ['Σ σᵢ·R ≠ X — the σ shares do not multiply out to k·x against this R'])
+    ];
+    return {
+      ...transcript,
+      abortReason: `Phase-5 consistency check failed: ${failed.join('; ')}. No signature shares were produced. Identifying the deviating party requires additional proofs (Exhibit 7).`
+    };
+  }
+
+  const e = mod(BigInt(`0x${hex(digest)}`), ORDER);
+  const s1 = mod(e * k1 + r * sigma1, ORDER);
+  const s2 = mod(e * k2 + r * sigma2, ORDER);
+  let s = mod(s1 + s2, ORDER);
+  if (s === 0n) throw new Error('s = 0 (negligible) — restart signing');
+  if (s > HALF_ORDER) s = ORDER - s; // canonical low-S encoding
+
+  const signatureHex = `${to32Hex(r)}${to32Hex(s)}`;
+  const verified = verifySignature(signatureHex, digest, d.jointPub);
+
+  return { ...transcript, s1, s2, s, signatureHex, verified };
 };
 
 // ---------- ZK range proof for MtA (real, runnable) ----------

@@ -44,6 +44,7 @@ type SignState = {
   message: string;
   cheat: boolean;
   result?: SignResult;
+  resultMessage?: string;
   verifyEcho?: string;
   // Whether the echoed verification actually succeeded. Kept separately from
   // `result.verified` because the echo re-verifies against the message box as
@@ -250,6 +251,8 @@ const renderMtaDiagram = (m: MtaState): string => {
 // σ₁/σ₂ are preserved in-place: they sit in each party's column and never cross
 // the channel, making "no party holds the full key" spatially obvious.
 const renderPartyDiagram = (res: SignResult | undefined): string => {
+  const output = (value: string | bigint | undefined, chars: number): string =>
+    res?.abortReason ? 'Withheld' : truncate(value, chars);
   const cell = (label: string, value: string, cls = ''): string =>
     `<div class="pd-cell ${cls}"><span class="pd-label">${label}</span><span class="pd-val mono">${value}</span></div>`;
   const p = (v: string | bigint | undefined, chars = 26): string => (res ? truncate(v, chars) : '—');
@@ -274,13 +277,13 @@ const renderPartyDiagram = (res: SignResult | undefined): string => {
 
       <div class="pd-round" aria-hidden="true">Round 3 — local sᵢ, then s = s₁+s₂</div>
       ${cell('R = δ⁻¹·Γ = k⁻¹·G', res ? truncate(res.R, 22) : '—', 'pd-mid')}
-      ${cell('s₁ = e·k₁ + r·σ₁', p(res?.s1, 22), 'pd-p1')}
-      ${cell('s = s₁ + s₂', res ? truncate(res.s, 22) : '—', 'pd-mid')}
-      ${cell('s₂ = e·k₂ + r·σ₂', p(res?.s2, 22), 'pd-p2')}
+      ${cell('s₁ = e·k₁ + r·σ₁', output(res?.s1, 22), 'pd-p1')}
+      ${cell('s = s₁ + s₂', output(res?.s, 22), 'pd-mid')}
+      ${cell('s₂ = e·k₂ + r·σ₂', output(res?.s2, 22), 'pd-p2')}
 
       <div class="pd-round" aria-hidden="true">Output</div>
       ${cell('r = R_x mod q', res ? truncate(res.r, 22) : '—', 'pd-mid')}
-      ${cell('signature r‖s', res ? truncate(res.signatureHex, 40) : '—', 'pd-mid pd-out')}
+      ${cell('signature r‖s', output(res?.signatureHex, 40), 'pd-mid pd-out')}
     </div>`;
 };
 
@@ -327,7 +330,7 @@ const rerender = (): void => {
   const zkRunRows = (run: ZkRun | undefined): string =>
     run
       ? `
-        <p class="mono">m (secret plaintext, hidden in proof): ${run.m >= ORDER ? `${truncate(run.m, 20)} — ${run.m.toString(2).length} bits` : 'a valid share < q (256 bits)'}</p>
+        <p class="mono">m (secret plaintext, hidden in proof): ${run.m >= ORDER ? `${truncate(run.m, 20)} — ${run.m.toString(2).length} bits` : 'a valid share < q (at most 256 bits)'}</p>
         <p class="mono">s₁ = e·m + α: ${run.proof.s1.toString(2).length} bits   (range bound q³ = ${RANGE_BOUND.toString(2).length} bits)</p>
         <p class="mono ${run.verdict.rangeOk ? 'ok' : 'danger'}">① range bound (0 ≤ s₁ ≤ q³): ${run.verdict.rangeOk ? '✓ pass' : '✗ FAIL'}</p>
         <p class="mono ${run.verdict.challengeOk ? 'ok' : 'danger'}">② Fiat–Shamir challenge: ${run.verdict.challengeOk ? '✓ pass' : '✗ FAIL'}</p>
@@ -487,13 +490,14 @@ const rerender = (): void => {
         </div>
         <p class="plain-lead">The result below is laid out as a <strong>party diagram</strong>: each value sits in the column of the party that physically holds it. The centre lane is the public/broadcast channel — only values there ever leave a party. Notice ${sym('σ', 'σ₁')} and ${sym('σ', 'σ₂')} never do.</p>
         <div aria-live="polite" aria-atomic="true">
+          ${res ? `<p>Last signing run for <code>${esc(JSON.stringify(s.resultMessage))}</code>. ${res.cheat ? 'Inconsistent commitment selected.' : 'Honest commitments selected.'}</p>` : ''}
           ${renderPartyDiagram(res)}
           ${renderPhase5(res)}
           <p class="mono verify-line" role="status">Verification: ${
-            res === undefined ? 'Pending — run signing above' : res.verified ? '✓ valid standard ECDSA signature' : '✗ invalid'
+            res === undefined ? 'Pending — run signing above' : res.abortReason ? 'No signature to verify — signing aborted' : res.verified ? '✓ valid standard ECDSA signature' : '✗ invalid'
           }</p>
-          ${s.verifyEcho ? `<p class="mono ${s.verifyEchoOk ? 'ok' : 'danger'}">${esc(s.verifyEcho)}</p>` : ''}
-          ${res?.abortReason ? `<p class="danger" role="alert">⚠ Identifiable abort: ${esc(res.abortReason)}</p>` : ''}
+          ${s.verifyEcho ? `<p id="message-verdict" class="mono ${s.verifyEchoOk ? 'ok' : 'danger'}">${esc(s.verifyEcho)}</p>` : ''}
+          ${res?.abortReason ? `<p class="danger" role="alert">⚠ Signing aborted: ${esc(res.abortReason)}</p>` : ''}
           ${
             s.selfTest && !s.selfTest.running
               ? `<p class="mono ${s.selfTest.pass === s.selfTest.total ? 'ok' : 'danger'}">Self-test: ${s.selfTest.pass}/${s.selfTest.total} random signatures verified — and the secret was never reconstructed in any run.</p>`
@@ -606,7 +610,7 @@ const rerender = (): void => {
         <h3>Protocol family</h3>
         <ul>
           <li>GG18 (2018): practical threshold ECDSA baseline.</li>
-          <li>GG20 (2020): identifiable abort and round optimizations (this demo).</li>
+          <li>GG20 (2020) adds identifiable abort. This demo runs the consistency checks. Attribution requires the additional proofs described in Exhibit 7.</li>
           <li>DKLS18 / DKLS23: OT-based 2-party ECDSA family (no Paillier).</li>
           <li>CGGMP21: newer efficiency-focused MPC-ECDSA line.</li>
         </ul>
@@ -633,6 +637,7 @@ const rerender = (): void => {
 
 const resetDownstream = (): void => {
   state.sign.result = undefined;
+  state.sign.resultMessage = undefined;
   state.sign.verifyEcho = undefined;
   state.sign.verifyEchoOk = undefined;
   state.sign.selfTest = undefined;
@@ -693,14 +698,12 @@ const bindEvents = (): void => {
       rerender();
       return;
     }
-    state.dkg.jointPub = pointAddHex(p1.X, p2.X);
-    // Sanity check the additive sharing WITHOUT exposing the full key: verify
-    // X == (x₁+x₂)·G by point math (equivalent to X₁+X₂). The scalar sum is used
-    // only inside this assertion and never as signing material.
-    const consistent = scalarToPointHex(mod(p1.x + p2.x, ORDER)) === state.dkg.jointPub;
-    state.dkg.selfCheck = consistent
-      ? '✓ Consistency check passed: X₁+X₂ = (x₁+x₂)·G (verified by point arithmetic; full key never displayed).'
-      : '✗ Internal consistency check failed.';
+    // Each party checks its own public share. Only public points are added.
+    const sharesMatch = scalarToPointHex(p1.x) === p1.X && scalarToPointHex(p2.x) === p2.X;
+    state.dkg.jointPub = sharesMatch ? pointAddHex(p1.X, p2.X) : undefined;
+    state.dkg.selfCheck = sharesMatch
+      ? '✓ Consistency check passed: each public share matches its local secret share. The joint public key is X₁ + X₂.'
+      : '✗ Public share mismatch. Signing is unavailable.';
     resetDownstream();
     rerender();
   });
@@ -732,6 +735,9 @@ const bindEvents = (): void => {
   // Exhibit 4 — signing
   document.querySelector<HTMLInputElement>('#message')?.addEventListener('input', (e) => {
     state.sign.message = (e.currentTarget as HTMLInputElement).value;
+    state.sign.verifyEcho = undefined;
+    state.sign.verifyEchoOk = undefined;
+    document.getElementById('message-verdict')?.remove();
   });
 
   document.querySelector<HTMLInputElement>('#cheat')?.addEventListener('change', (e) => {
@@ -743,9 +749,12 @@ const bindEvents = (): void => {
     if (!p1 || !p2 || !jointPub) return;
     state.sign.verifyEcho = undefined;
     state.sign.verifyEchoOk = undefined;
+    const { message, cheat } = state.sign;
     try {
-      const digest = await sha256Bytes(state.sign.message);
-      state.sign.result = gg20Sign({ p1, p2, jointPub }, digest, state.sign.cheat);
+      const digest = await sha256Bytes(message);
+      if (p1 !== state.dkg.p1 || p2 !== state.dkg.p2 || jointPub !== state.dkg.jointPub) return;
+      state.sign.result = gg20Sign({ p1, p2, jointPub }, digest, cheat);
+      state.sign.resultMessage = message;
     } catch (err) {
       state.sign.result = undefined;
       state.sign.verifyEcho = err instanceof Error ? `Aborted: ${err.message}` : String(err);
@@ -757,11 +766,13 @@ const bindEvents = (): void => {
   document.querySelector<HTMLButtonElement>('#sign-verify')?.addEventListener('click', async () => {
     const { jointPub } = state.dkg;
     const res = state.sign.result;
-    if (!jointPub || !res) return;
-    const digest = await sha256Bytes(state.sign.message);
+    if (!jointPub || !res?.signatureHex) return;
+    const message = state.sign.message;
+    const digest = await sha256Bytes(message);
+    if (res !== state.sign.result || message !== state.sign.message || jointPub !== state.dkg.jointPub) return;
     const ok = verifySignature(res.signatureHex, digest, jointPub);
     state.sign.verifyEchoOk = ok;
-    state.sign.verifyEcho = `secp256k1.verify(sig, SHA-256("${truncate(state.sign.message, 28)}"), X) → ${ok ? 'true ✓' : 'false ✗'}`;
+    state.sign.verifyEcho = `secp256k1.verify(sig, SHA-256("${truncate(message, 28)}"), X) → ${ok ? 'true ✓' : 'false ✗'}`;
     rerender();
   });
 
@@ -816,6 +827,7 @@ const bindEvents = (): void => {
         /* counts as failure */
       }
     }
+    if (p1 !== state.dkg.p1 || p2 !== state.dkg.p2 || jointPub !== state.dkg.jointPub) return;
     state.sign.selfTest = { pass, total, running: false };
     rerender();
   });

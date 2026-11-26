@@ -150,7 +150,7 @@ test('Exhibit 3 gates signing until commitments are opened, then publishes X = X
     /^[0-9a-f]{40,}$/
   );
   await expect(live.locator('p.mono.ok')).toContainText(
-    'X₁+X₂ = (x₁+x₂)·G (verified by point arithmetic; full key never displayed)'
+    'each public share matches its local secret share. The joint public key is X₁ + X₂.'
   );
   await expect(page.locator('#sign-run')).toBeEnabled();
 });
@@ -349,18 +349,16 @@ test('malicious Party 2 aborts in Phase 5, says why, and the verdict follows the
   // It says *why*, in the protocol's own terms, and is honest about its limit.
   const alert = page.locator('[role="alert"]');
   await expect(alert).toHaveCount(1);
-  await expect(alert).toContainText('Identifiable abort');
+  await expect(alert).toContainText('Signing aborted');
   await expect(alert).toContainText('Σ kᵢ·R ≠ G');
   await expect(alert).toContainText('the revealed Γ does not match the γ used in MtA');
   await expect(alert).toContainText('Σ σᵢ·R ≠ X');
-  await expect(alert).toContainText('This is detection, not attribution');
-
-  // Phase-5 and the final verification never disagree (the README's claim).
-  await expect(page.locator('.verify-line')).toContainText('✗ invalid');
-  await page.locator('#sign-verify').click();
-  const echo = page.locator('#exhibit-4 [aria-live] p.mono').filter({ hasText: 'secp256k1.verify' });
-  await expect(echo).toContainText('→ false ✗');
-  await expect(echo).toHaveClass(/danger/);
+  await expect(alert).toContainText('Identifying the deviating party requires additional proofs');
+  await expect(page.locator('.verify-line')).toContainText('No signature to verify');
+  await expect(page.locator('#sign-verify')).toBeDisabled();
+  for (const label of ['s₁ =', 's₂ =', 's = s₁', 'signature r‖s']) {
+    await expect(pdValue(page, label)).toHaveText('Withheld');
+  }
 
   // Untick and re-sign: the verdict tracks the run, not a sticky failure flag.
   await page.locator('#cheat').uncheck();
@@ -383,7 +381,10 @@ test('re-verifying against an edited message reports false — and is styled as 
   const echo = page.locator('#exhibit-4 [aria-live] p.mono').filter({ hasText: 'secp256k1.verify' });
   await expect(echo).toContainText('→ true ✓');
 
+  const original = await page.locator('#message').inputValue();
   await page.locator('#message').fill('a different transaction than the one that was signed');
+  await expect(page.locator('#message-verdict')).toHaveCount(0);
+  await expect(page.locator('#exhibit-4').getByText('Last signing run for')).toContainText(original);
   await page.locator('#sign-verify').click();
   await expect(echo).toContainText('→ false ✗');
   await expect(echo).toHaveClass(/danger/);
@@ -435,7 +436,7 @@ test('an honest range proof passes all four checks and the verdict is their conj
   expect(boundBits).toBe(RANGE_BOUND_BITS);
   expect(boundBits).toBe(768);
   expect(s1Bits).toBeLessThanOrEqual(boundBits);
-  await expect(zkLine(page, 'm (secret plaintext', 0)).toContainText('a valid share < q (256 bits)');
+  await expect(zkLine(page, 'm (secret plaintext', 0)).toContainText('a valid share < q (at most 256 bits)');
 });
 
 test('an out-of-range prover (m ≈ N) is rejected by the range bound alone', async ({ page }) => {
