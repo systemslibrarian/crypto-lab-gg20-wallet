@@ -1,0 +1,43 @@
+{
+  "checkedUtc": "2026-12-21T11:30:24.472065+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "catalogId": "CM525",
+      "catalogRowAtCheck": 47236,
+      "doi": "10.1007/3-540-48910-X_16",
+      "crossrefDoi": "10.1007/3-540-48910-x_16",
+      "title": "Public-Key Cryptosystems Based on Composite Degree Residuosity Classes",
+      "authors": [
+        "Pascal Paillier"
+      ],
+      "year": 1999,
+      "publisher": "Springer Berlin Heidelberg",
+      "venue": "Advances in Cryptology — EUROCRYPT ’99",
+      "crossrefPages": "223-238",
+      "officialSource": "https://link.springer.com/chapter/10.1007/3-540-48910-X_16",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-48910-X_16",
+      "editionNote": "The proceedings year is 1999 as verified on Springer. Crossref omits a usable issued/published date; this discrepancy is retained rather than treating the year as Crossref-verified."
+    }
+  ],
+  "otherReferences": [
+    {
+      "label": "GG20 threshold-signing construction",
+      "citation": "Rosario Gennaro, Steven Goldfeder. One Round Threshold ECDSA with Identifiable Abort. Cryptology ePrint Archive, Report 2020/540, 2020.",
+      "doi": null,
+      "catalogId": "CL4241",
+      "checkedUtc": "2026-12-21",
+      "officialSource": "https://eprint.iacr.org/2020/540",
+      "linkLabel": "Official ePrint report",
+      "noDoiReason": "The consulted report header and catalog entry identify ePrint 2020/540 without a DOI. A Crossref title search returned a different 2023 paper, One Round Threshold ECDSA Without Roll Call; that DOI is not assigned to GG20.",
+      "note": "The report defining the protocol named by this lab; the ePrint identifier is kept distinct from later protocols.",
+      "title": "One Round Threshold ECDSA with Identifiable Abort",
+      "authors": [
+        "Rosario Gennaro",
+        "Steven Goldfeder"
+      ],
+      "year": 2020,
+      "identifier": "ePrint 2020/540"
+    }
+  ]
+}

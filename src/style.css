@@ -163,10 +163,12 @@ input:focus-visible {
 main {
   margin-top: 1rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
 .exhibit {
+  min-width: 0;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 1rem;
@@ -920,3 +922,20 @@ a:focus-visible {
     gap: 0.55rem;
   }
 }
+
+#further-reading, #further-reading * { box-sizing: border-box; }
+#further-reading {
+  width: calc(100% - 2rem);
+  max-width: 1100px;
+  margin: 1.5rem auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+#further-reading h2 { margin-top: 0; }
+#further-reading ul { padding-left: 1.25rem; }
+#further-reading li + li { margin-top: 0.9rem; }
+#further-reading a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.12em; }

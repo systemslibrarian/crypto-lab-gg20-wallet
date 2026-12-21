@@ -1,0 +1,21 @@
+[
+  {
+    "label": "GG20 threshold-signing construction",
+    "citation": "Rosario Gennaro, Steven Goldfeder. One Round Threshold ECDSA with Identifiable Abort. Cryptology ePrint Archive, Report 2020/540, 2020.",
+    "doi": null,
+    "catalogId": "CL4241",
+    "checkedUtc": "2026-12-21",
+    "officialSource": "https://eprint.iacr.org/2020/540",
+    "linkLabel": "Official ePrint report",
+    "noDoiReason": "The consulted report header and catalog entry identify ePrint 2020/540 without a DOI. A Crossref title search returned a different 2023 paper, One Round Threshold ECDSA Without Roll Call; that DOI is not assigned to GG20.",
+    "note": "The report defining the protocol named by this lab; the ePrint identifier is kept distinct from later protocols."
+  },
+  {
+    "label": "Paillier encryption construction",
+    "citation": "Pascal Paillier. Public-Key Cryptosystems Based on Composite Degree Residuosity Classes. Advances in Cryptology — EUROCRYPT ’99, 1999, pp. 223-238.",
+    "doi": "10.1007/3-540-48910-X_16",
+    "catalogId": "CM525",
+    "checkedUtc": "2026-12-21",
+    "note": "The original EUROCRYPT 1999 publication for the homomorphic-encryption primitive named in the implementation."
+  }
+]

@@ -73,3 +73,14 @@ npm run dev
 ### Range-proof acceptance boundary
 
 Honest inputs use `m ∈ [0,q)`. The implemented verifier checks `0 ≤ s1 ≤ q³`, challenge consistency and two equations; it does **not** certify that exact plaintext interval. The regression suite constructs an accepted transcript with `m=q`. Wider extraction claims require the assumptions of the [December 17, 2021 GG18 revision](https://eprint.iacr.org/2019/114), not merely the response check. [Alpha-Rays (December 14, 2021)](https://eprint.iacr.org/2021/1621) motivates careful proof/setup boundaries. Scaled-down auxiliary parameters and unwired signing-path proofs do not inherit a production security theorem.
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **GG20 threshold-signing construction.** Rosario Gennaro, Steven Goldfeder. One Round Threshold ECDSA with Identifiable Abort. Cryptology ePrint Archive, Report 2020/540, 2020. [Official ePrint report](https://eprint.iacr.org/2020/540). The report defining the protocol named by this lab; the ePrint identifier is kept distinct from later protocols.
+- **Paillier encryption construction.** Pascal Paillier. Public-Key Cryptosystems Based on Composite Degree Residuosity Classes. Advances in Cryptology — EUROCRYPT ’99, 1999, pp. 223-238. [doi:10.1007/3-540-48910-X_16](https://doi.org/10.1007/3-540-48910-X_16). The original EUROCRYPT 1999 publication for the homomorphic-encryption primitive named in the implementation.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
