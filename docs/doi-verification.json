@@ -100,7 +100,7 @@
       "officialSource": "https://eprint.iacr.org/2020/1390",
       "linkLabel": "Official ePrint report",
       "noDoiReason": "Published in the Cryptology ePrint Archive only. The catalog entry gives no DOI, and OpenAlex lists the work (W3107772927) as an ePrint preprint without one.",
-      "note": "A survey of threshold ECDSA signing protocols, for setting GG18, GG20 and the other protocol families of Exhibit 8 side by side.",
+      "note": "A survey of threshold ECDSA signing, the protocol family to which GG18, GG20 and the CGGMP line of Exhibit 8 belong.",
       "title": "A Survey of ECDSA Threshold Signing",
       "authors": [
         "Jean-Philippe Aumasson",

@@ -24,7 +24,7 @@
     "doi": "10.1145/3243734.3243859",
     "catalogId": "CL619",
     "checkedUtc": "2026-12-23",
-    "note": "The dealerless multiparty threshold ECDSA protocol that GG20 extends, proved secure against malicious adversaries with a dishonest majority; Exhibit 6 runs a range proof in its style."
+    "note": "Threshold ECDSA for any t ≤ n with efficient dealerless key generation, proved secure against malicious adversaries with a dishonest majority: the GG18 design that Exhibits 5 and 8 say GG20 extends, and whose revised ePrint version Exhibit 6 links."
   },
   {
     "label": "Key-extraction attacks on MPC wallets",
@@ -51,6 +51,6 @@
     "officialSource": "https://eprint.iacr.org/2020/1390",
     "linkLabel": "Official ePrint report",
     "noDoiReason": "Published in the Cryptology ePrint Archive only. The catalog entry gives no DOI, and OpenAlex lists the work (W3107772927) as an ePrint preprint without one.",
-    "note": "A survey of threshold ECDSA signing protocols, for setting GG18, GG20 and the other protocol families of Exhibit 8 side by side."
+    "note": "A survey of threshold ECDSA signing, the protocol family to which GG18, GG20 and the CGGMP line of Exhibit 8 belong."
   }
 ]
