@@ -347,6 +347,10 @@ const rerender = (): void => {
         <p class="cl-hero-desc">
           Run a faithful 2-of-2 GG20 signer that produces one standard secp256k1 signature via real Paillier encryption and MtA share conversion — the full private key is never reconstructed.
         </p>
+        <p class="banner">
+          🔬 Educational sizes: Paillier uses 1024-bit n (production: ≥2048-bit). The cryptographic
+          <em>logic</em> is the genuine GG20 protocol — only the key sizes and the ZK proof layer are scaled down.
+        </p>
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
@@ -355,10 +359,18 @@ const rerender = (): void => {
         </p>
       </aside>
     </div>
-    <p class="banner">
-      🔬 Educational sizes: Paillier uses 1024-bit n (production: ≥2048-bit). The cryptographic
-      <em>logic</em> is the genuine GG20 protocol — only the key sizes and the ZK proof layer are scaled down.
-    </p>
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        <li><a class="exhibit-strip-item" href="#exhibit-1"><span class="exhibit-strip-num" aria-hidden="true">01</span> Why ECDSA Threshold Is Hard</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-2"><span class="exhibit-strip-num" aria-hidden="true">02</span> Paillier Encryption: The MPC Primitive</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-3"><span class="exhibit-strip-num" aria-hidden="true">03</span> GG20 Distributed Key Generation</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> GG20 Threshold Signing</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Security: What GG20 Protects Against</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-6"><span class="exhibit-strip-num" aria-hidden="true">06</span> Zero-Knowledge Range Proof</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-7"><span class="exhibit-strip-num" aria-hidden="true">07</span> The Full Identifiable-Abort Stack</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-8"><span class="exhibit-strip-num" aria-hidden="true">08</span> Threshold ECDSA in Production</a></li>
+      </ol>
+    </nav>
 
     <main id="main-content" role="main">
       <section class="exhibit start-here" id="start-here" aria-labelledby="start-heading">
@@ -614,19 +626,37 @@ const rerender = (): void => {
           <li>DKLS18 / DKLS23: OT-based 2-party ECDSA family (no Paillier).</li>
           <li>CGGMP21: newer efficiency-focused MPC-ECDSA line.</li>
         </ul>
-        <div class="link-row">
-          <a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/" target="_blank" rel="noreferrer">FROST Threshold</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-pairing-gate/" target="_blank" rel="noreferrer">Pairing Gate</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-vss-gate/" target="_blank" rel="noreferrer">VSS Gate</a>
-          <a href="https://systemslibrarian.github.io/crypto-compare/" target="_blank" rel="noreferrer">Crypto Compare</a>
-        </div>
       </section>
     </main>
     ${glossDescriptions()}
   `;
 
   bindEvents();
+  markExhibitStrip();
 };
+
+/**
+ * The exhibit strip is a jump menu: each link scrolls to its exhibit, whose
+ * scroll-margin-top clears the sticky top bar. While the page scrolls, the
+ * link of the exhibit being read carries aria-current="true", which the strip
+ * underlines in the accent. The page re-renders on every state change, so the
+ * links are looked up afresh each time.
+ */
+function markExhibitStrip(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
+  let current = 0;
+  links.forEach((link, i) => {
+    const target = document.getElementById((link.getAttribute('href') ?? '').slice(1));
+    if (target && target.getBoundingClientRect().top <= 120) current = i;
+  });
+  links.forEach((link, i) => {
+    if (i === current) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+window.addEventListener('scroll', markExhibitStrip, { passive: true });
+window.addEventListener('resize', markExhibitStrip);
 
 // ---------- Events ----------
 
