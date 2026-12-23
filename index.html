@@ -142,22 +142,35 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction references for the named threshold-signing protocol and its homomorphic-encryption primitive.</p>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
     <ul role="list">
-      <li role="listitem"><strong>GG20 threshold-signing construction.</strong> Rosario Gennaro, Steven Goldfeder. One Round Threshold ECDSA with Identifiable Abort. Cryptology ePrint Archive, Report 2020/540, 2020. <a href="https://eprint.iacr.org/2020/540" target="_blank" rel="noopener noreferrer">Official ePrint report</a>. The report defining the protocol named by this lab; the ePrint identifier is kept distinct from later protocols.</li>
-      <li role="listitem"><strong>Paillier encryption construction.</strong> Pascal Paillier. Public-Key Cryptosystems Based on Composite Degree Residuosity Classes. Advances in Cryptology — EUROCRYPT ’99, 1999, pp. 223-238. <a href="https://doi.org/10.1007/3-540-48910-X_16" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-48910-X_16</a>. The original EUROCRYPT 1999 publication for the homomorphic-encryption primitive named in the implementation.</li>
+      <li><strong>GG20 threshold-signing construction.</strong> Rosario Gennaro, Steven Goldfeder. One Round Threshold ECDSA with Identifiable Abort. Cryptology ePrint Archive, Report 2020/540, 2020. <a href="https://eprint.iacr.org/2020/540" target="_blank" rel="noopener noreferrer">Official ePrint report</a>. The report defining the protocol named by this lab; the ePrint identifier is kept distinct from later protocols.</li>
+      <li><strong>Paillier encryption construction.</strong> Pascal Paillier. Public-Key Cryptosystems Based on Composite Degree Residuosity Classes. Advances in Cryptology — EUROCRYPT ’99, 1999, pp. 223-238. <a href="https://doi.org/10.1007/3-540-48910-X_16" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-48910-X_16</a>. The original EUROCRYPT 1999 publication for the homomorphic-encryption primitive named in the implementation.</li>
+      <li><strong>Predecessor protocol (GG18).</strong> Rosario Gennaro, Steven Goldfeder. Fast Multiparty Threshold ECDSA with Fast Trustless Setup. Proceedings of the 2018 ACM SIGSAC Conference on Computer and Communications Security (CCS ’18), 2018, pp. 1179-1194. <a href="https://doi.org/10.1145/3243734.3243859" target="_blank" rel="noopener noreferrer">doi:10.1145/3243734.3243859</a>. The dealerless multiparty threshold ECDSA protocol that GG20 extends, proved secure against malicious adversaries with a dishonest majority; Exhibit 6 runs a range proof in its style.</li>
+      <li><strong>Key-extraction attacks on MPC wallets.</strong> Nikolaos Makriyannis, Oren Yomtov, Arik Galansky. Practical Key-Extraction Attacks in Leading MPC Wallets. Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS ’24), 2024, pp. 3053-3064. <a href="https://doi.org/10.1145/3658644.3670359" target="_blank" rel="noopener noreferrer">doi:10.1145/3658644.3670359</a>. Four practical attacks in which a single corrupted party extracts the whole secret key during threshold-ECDSA signing in deployed MPC wallets, one of them from a single signature, with proof-of-concept code: what a cheating signer like Party 2 in Exhibit 4 can reach in real implementations.</li>
+      <li><strong>Identifiable-abort successor (CGGMP).</strong> Ran Canetti, Rosario Gennaro, Steven Goldfeder, Nikolaos Makriyannis, Udi Peled. UC Non-Interactive, Proactive, Threshold ECDSA with Identifiable Aborts. Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS ’20), 2020, pp. 1769-1787. <a href="https://doi.org/10.1145/3372297.3423367" target="_blank" rel="noopener noreferrer">doi:10.1145/3372297.3423367</a>. Builds on GG18 and Lindell–Nof to give threshold ECDSA in which only the last round needs the message, with proactive key refresh and identification of the corrupted party when signing fails: the attribution that Exhibit 7 says GG20 needs further proofs for, and the CGGMP line in Exhibit 8.</li>
+      <li><strong>Survey of threshold ECDSA.</strong> Jean-Philippe Aumasson, Adrian Hamelink, Omer Shlomovits. A Survey of ECDSA Threshold Signing. Cryptology ePrint Archive, Report 2020/1390, 2020. <a href="https://eprint.iacr.org/2020/1390" target="_blank" rel="noopener noreferrer">Official ePrint report</a>. A survey of threshold ECDSA signing protocols, for setting GG18, GG20 and the other protocol families of Exhibit 8 side by side.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
 
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/">FROST Threshold</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-paillier-gate/">Paillier Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-vss-gate/">VSS Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/">ECDSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/">Threshold ML-DSA</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
 <footer style="text-align:center; padding: 1.5rem; font-size: 0.85rem; color: var(--text-muted); margin-top: 2rem;">
-      <p style="margin:0 0 0.75rem;">Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/" target="_blank" rel="noopener">crypto-lab-frost-threshold</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-paillier-gate/" target="_blank" rel="noopener">crypto-lab-paillier-gate</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-vss-gate/" target="_blank" rel="noopener">crypto-lab-vss-gate</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/" target="_blank" rel="noopener">crypto-lab-ecdsa-forge</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/" target="_blank" rel="noopener">crypto-lab-threshold-mldsa</a></p>
       Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31
     </footer>
     <script type="module" src="/src/main.ts"></script>

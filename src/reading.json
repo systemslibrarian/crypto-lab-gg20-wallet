@@ -17,5 +17,40 @@
     "catalogId": "CM525",
     "checkedUtc": "2026-12-21",
     "note": "The original EUROCRYPT 1999 publication for the homomorphic-encryption primitive named in the implementation."
+  },
+  {
+    "label": "Predecessor protocol (GG18)",
+    "citation": "Rosario Gennaro, Steven Goldfeder. Fast Multiparty Threshold ECDSA with Fast Trustless Setup. Proceedings of the 2018 ACM SIGSAC Conference on Computer and Communications Security (CCS ’18), 2018, pp. 1179-1194.",
+    "doi": "10.1145/3243734.3243859",
+    "catalogId": "CL619",
+    "checkedUtc": "2026-12-23",
+    "note": "The dealerless multiparty threshold ECDSA protocol that GG20 extends, proved secure against malicious adversaries with a dishonest majority; Exhibit 6 runs a range proof in its style."
+  },
+  {
+    "label": "Key-extraction attacks on MPC wallets",
+    "citation": "Nikolaos Makriyannis, Oren Yomtov, Arik Galansky. Practical Key-Extraction Attacks in Leading MPC Wallets. Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS ’24), 2024, pp. 3053-3064.",
+    "doi": "10.1145/3658644.3670359",
+    "catalogId": "EP2023-1234",
+    "checkedUtc": "2026-12-23",
+    "note": "Four practical attacks in which a single corrupted party extracts the whole secret key during threshold-ECDSA signing in deployed MPC wallets, one of them from a single signature, with proof-of-concept code: what a cheating signer like Party 2 in Exhibit 4 can reach in real implementations."
+  },
+  {
+    "label": "Identifiable-abort successor (CGGMP)",
+    "citation": "Ran Canetti, Rosario Gennaro, Steven Goldfeder, Nikolaos Makriyannis, Udi Peled. UC Non-Interactive, Proactive, Threshold ECDSA with Identifiable Aborts. Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS ’20), 2020, pp. 1769-1787.",
+    "doi": "10.1145/3372297.3423367",
+    "catalogId": "EP2021-0060",
+    "checkedUtc": "2026-12-23",
+    "note": "Builds on GG18 and Lindell–Nof to give threshold ECDSA in which only the last round needs the message, with proactive key refresh and identification of the corrupted party when signing fails: the attribution that Exhibit 7 says GG20 needs further proofs for, and the CGGMP line in Exhibit 8."
+  },
+  {
+    "label": "Survey of threshold ECDSA",
+    "citation": "Jean-Philippe Aumasson, Adrian Hamelink, Omer Shlomovits. A Survey of ECDSA Threshold Signing. Cryptology ePrint Archive, Report 2020/1390, 2020.",
+    "doi": null,
+    "catalogId": "CL352",
+    "checkedUtc": "2026-12-23",
+    "officialSource": "https://eprint.iacr.org/2020/1390",
+    "linkLabel": "Official ePrint report",
+    "noDoiReason": "Published in the Cryptology ePrint Archive only. The catalog entry gives no DOI, and OpenAlex lists the work (W3107772927) as an ePrint preprint without one.",
+    "note": "A survey of threshold ECDSA signing protocols, for setting GG18, GG20 and the other protocol families of Exhibit 8 side by side."
   }
 ]

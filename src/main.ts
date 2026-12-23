@@ -614,11 +614,6 @@ const rerender = (): void => {
           <li>DKLS18 / DKLS23: OT-based 2-party ECDSA family (no Paillier).</li>
           <li>CGGMP21: newer efficiency-focused MPC-ECDSA line.</li>
         </ul>
-        <h3>Further reading</h3>
-        <ul>
-          <li><a href="https://eprint.iacr.org/2020/540" target="_blank" rel="noreferrer">Gennaro &amp; Goldfeder, "One Round Threshold ECDSA with Identifiable Abort" (ePrint 2020/540)</a></li>
-          <li><a href="https://eprint.iacr.org/2019/114" target="_blank" rel="noreferrer">GG18 (ePrint 2019/114)</a> · <a href="https://en.wikipedia.org/wiki/Paillier_cryptosystem" target="_blank" rel="noreferrer">Paillier cryptosystem</a></li>
-        </ul>
         <div class="link-row">
           <a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/" target="_blank" rel="noreferrer">FROST Threshold</a>
           <a href="https://systemslibrarian.github.io/crypto-lab-pairing-gate/" target="_blank" rel="noreferrer">Pairing Gate</a>

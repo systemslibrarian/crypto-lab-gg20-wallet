@@ -18,6 +18,58 @@
       "officialSource": "https://link.springer.com/chapter/10.1007/3-540-48910-X_16",
       "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-48910-X_16",
       "editionNote": "The proceedings year is 1999 as verified on Springer. Crossref omits a usable issued/published date; this discrepancy is retained rather than treating the year as Crossref-verified."
+    },
+    {
+      "catalogId": "CL619",
+      "doi": "10.1145/3243734.3243859",
+      "title": "Fast Multiparty Threshold ECDSA with Fast Trustless Setup",
+      "authors": [
+        "Rosario Gennaro",
+        "Steven Goldfeder"
+      ],
+      "year": 2018,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "1179-1194",
+      "citation": "Rosario Gennaro, Steven Goldfeder. Fast Multiparty Threshold ECDSA with Fast Trustless Setup. Proceedings of the 2018 ACM SIGSAC Conference on Computer and Communications Security (CCS ’18), 2018, pp. 1179-1194.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3243734.3243859",
+      "editionNote": "The catalog row is the Cryptology ePrint Archive version (2019/114, dated 2019, no DOI); the published CCS 2018 version is cited, with title and first author matching."
+    },
+    {
+      "catalogId": "EP2023-1234",
+      "doi": "10.1145/3658644.3670359",
+      "title": "Practical Key-Extraction Attacks in Leading MPC Wallets",
+      "authors": [
+        "Nikolaos Makriyannis",
+        "Oren Yomtov",
+        "Arik Galansky"
+      ],
+      "year": 2024,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "3053-3064",
+      "citation": "Nikolaos Makriyannis, Oren Yomtov, Arik Galansky. Practical Key-Extraction Attacks in Leading MPC Wallets. Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS ’24), 2024, pp. 3053-3064.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3658644.3670359",
+      "editionNote": "The catalog row is dated 2023 from ePrint 2023/1234 and lists two authors; OpenAlex gives the published CCS 2024 version with a third author, Arik Galansky, and the citation follows it."
+    },
+    {
+      "catalogId": "EP2021-0060",
+      "doi": "10.1145/3372297.3423367",
+      "title": "UC Non-Interactive, Proactive, Threshold ECDSA with Identifiable Aborts",
+      "authors": [
+        "Ran Canetti",
+        "Rosario Gennaro",
+        "Steven Goldfeder",
+        "Nikolaos Makriyannis",
+        "Udi Peled"
+      ],
+      "year": 2020,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "1769-1787",
+      "citation": "Ran Canetti, Rosario Gennaro, Steven Goldfeder, Nikolaos Makriyannis, Udi Peled. UC Non-Interactive, Proactive, Threshold ECDSA with Identifiable Aborts. Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS ’20), 2020, pp. 1769-1787.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3372297.3423367",
+      "editionNote": "The catalog row is dated 2021 from ePrint 2021/060; OpenAlex dates the published CCS version 2020."
     }
   ],
   "otherReferences": [
@@ -38,6 +90,26 @@
       ],
       "year": 2020,
       "identifier": "ePrint 2020/540"
+    },
+    {
+      "label": "Survey of threshold ECDSA",
+      "citation": "Jean-Philippe Aumasson, Adrian Hamelink, Omer Shlomovits. A Survey of ECDSA Threshold Signing. Cryptology ePrint Archive, Report 2020/1390, 2020.",
+      "doi": null,
+      "catalogId": "CL352",
+      "checkedUtc": "2026-12-23",
+      "officialSource": "https://eprint.iacr.org/2020/1390",
+      "linkLabel": "Official ePrint report",
+      "noDoiReason": "Published in the Cryptology ePrint Archive only. The catalog entry gives no DOI, and OpenAlex lists the work (W3107772927) as an ePrint preprint without one.",
+      "note": "A survey of threshold ECDSA signing protocols, for setting GG18, GG20 and the other protocol families of Exhibit 8 side by side.",
+      "title": "A Survey of ECDSA Threshold Signing",
+      "authors": [
+        "Jean-Philippe Aumasson",
+        "Adrian Hamelink",
+        "Omer Shlomovits"
+      ],
+      "year": 2020,
+      "identifier": "ePrint 2020/1390",
+      "metadataSource": "https://api.openalex.org/works/W3107772927"
     }
   ]
 }

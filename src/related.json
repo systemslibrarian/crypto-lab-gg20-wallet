@@ -1,0 +1,7 @@
+[
+  { "id": "frost-threshold", "title": "FROST Threshold" },
+  { "id": "paillier-gate", "title": "Paillier Gate" },
+  { "id": "vss-gate", "title": "VSS Gate" },
+  { "id": "ecdsa-forge", "title": "ECDSA Forge" },
+  { "id": "threshold-mldsa", "title": "Threshold ML-DSA" }
+]

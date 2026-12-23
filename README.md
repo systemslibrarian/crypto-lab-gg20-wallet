@@ -50,25 +50,11 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-
-- [crypto-lab-frost-threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/) — threshold Schnorr (FROST), the simpler alternative when Schnorr is available.
-- [crypto-lab-paillier-gate](https://systemslibrarian.github.io/crypto-lab-paillier-gate/) — Paillier additive homomorphic encryption, the core MPC primitive in GG20.
-- [crypto-lab-vss-gate](https://systemslibrarian.github.io/crypto-lab-vss-gate/) — verifiable secret sharing used in distributed key generation.
-- [crypto-lab-ecdsa-forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/) — single-party ECDSA and nonce-reuse attacks for contrast.
-- [crypto-lab-threshold-mldsa](https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/) — threshold signing in the post-quantum setting.
-
 ## Architecture
 
 - `src/gg20.ts` — the DOM-free cryptographic core: Paillier (Miller–Rabin keygen, encrypt/decrypt), MtA share conversion, GG20 DKG and signing. This is the single source of truth, imported by both the UI and the tests.
 - `src/main.ts` — the UI: rendering, state, and event wiring only.
 - `test/gg20.test.ts` — Node built-in test runner suite exercising the same module the browser runs.
-
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
 
 ### Range-proof acceptance boundary
 
@@ -78,9 +64,33 @@ Honest inputs use `m ∈ [0,q)`. The implemented verifier checks `0 ≤ s1 ≤ q
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **GG20 threshold-signing construction.** Rosario Gennaro, Steven Goldfeder. One Round Threshold ECDSA with Identifiable Abort. Cryptology ePrint Archive, Report 2020/540, 2020. [Official ePrint report](https://eprint.iacr.org/2020/540). The report defining the protocol named by this lab; the ePrint identifier is kept distinct from later protocols.
 - **Paillier encryption construction.** Pascal Paillier. Public-Key Cryptosystems Based on Composite Degree Residuosity Classes. Advances in Cryptology — EUROCRYPT ’99, 1999, pp. 223-238. [doi:10.1007/3-540-48910-X_16](https://doi.org/10.1007/3-540-48910-X_16). The original EUROCRYPT 1999 publication for the homomorphic-encryption primitive named in the implementation.
+- **Predecessor protocol (GG18).** Rosario Gennaro, Steven Goldfeder. Fast Multiparty Threshold ECDSA with Fast Trustless Setup. Proceedings of the 2018 ACM SIGSAC Conference on Computer and Communications Security (CCS ’18), 2018, pp. 1179-1194. [doi:10.1145/3243734.3243859](https://doi.org/10.1145/3243734.3243859). The dealerless multiparty threshold ECDSA protocol that GG20 extends, proved secure against malicious adversaries with a dishonest majority; Exhibit 6 runs a range proof in its style.
+- **Key-extraction attacks on MPC wallets.** Nikolaos Makriyannis, Oren Yomtov, Arik Galansky. Practical Key-Extraction Attacks in Leading MPC Wallets. Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS ’24), 2024, pp. 3053-3064. [doi:10.1145/3658644.3670359](https://doi.org/10.1145/3658644.3670359). Four practical attacks in which a single corrupted party extracts the whole secret key during threshold-ECDSA signing in deployed MPC wallets, one of them from a single signature, with proof-of-concept code: what a cheating signer like Party 2 in Exhibit 4 can reach in real implementations.
+- **Identifiable-abort successor (CGGMP).** Ran Canetti, Rosario Gennaro, Steven Goldfeder, Nikolaos Makriyannis, Udi Peled. UC Non-Interactive, Proactive, Threshold ECDSA with Identifiable Aborts. Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS ’20), 2020, pp. 1769-1787. [doi:10.1145/3372297.3423367](https://doi.org/10.1145/3372297.3423367). Builds on GG18 and Lindell–Nof to give threshold ECDSA in which only the last round needs the message, with proactive key refresh and identification of the corrupted party when signing fails: the attribution that Exhibit 7 says GG20 needs further proofs for, and the CGGMP line in Exhibit 8.
+- **Survey of threshold ECDSA.** Jean-Philippe Aumasson, Adrian Hamelink, Omer Shlomovits. A Survey of ECDSA Threshold Signing. Cryptology ePrint Archive, Report 2020/1390, 2020. [Official ePrint report](https://eprint.iacr.org/2020/1390). A survey of threshold ECDSA signing protocols, for setting GG18, GG20 and the other protocol families of Exhibit 8 side by side.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [FROST Threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/)
+- [Paillier Gate](https://systemslibrarian.github.io/crypto-lab-paillier-gate/)
+- [VSS Gate](https://systemslibrarian.github.io/crypto-lab-vss-gate/)
+- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/)
+- [Threshold ML-DSA](https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
