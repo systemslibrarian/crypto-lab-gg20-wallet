@@ -31,8 +31,9 @@ export type Party = {
 // "the signature happened not to verify" into "the protocol detected a
 // deviation", and they are computed here rather than narrated.
 //
-// Two point identities, each holding if and only if every party used, in the
-// MtA phase, the same γᵢ it committed to as Γᵢ:
+// Two point identities that an honest run satisfies. A party that used a γᵢ in
+// the MtA phase other than the one behind its Γᵢ breaks both, provided that it
+// then reports its own points truthfully:
 //
 //   5A:  Σ kᵢ·R = G      because Σkᵢ = k and an honest R is k⁻¹·G
 //   5C:  Σ σᵢ·R = X      because Σσᵢ = k·x and an honest R is k⁻¹·G
@@ -42,9 +43,12 @@ export type Party = {
 // without reconstructing k, x, or σ anywhere — the same property the rest of
 // the protocol maintains.
 //
-// They give *detection*, not attribution. Naming the deviating party needs the
-// ZK proof that accompanies each Phase-5 broadcast in the full type-5/type-7
-// blame phase; that is documented in Exhibit 7, not implemented.
+// On their own they are weaker than GG20's check. A party that waits for the
+// other point can answer G − k₁·R and X − σ₁·R, and both sums then hold whatever
+// it did before (`fakePoints` in gg20Sign does exactly this). GG20 asks for a ZK
+// proof with each broadcast point, tied to the MtA ciphertexts, which rules that
+// out; further proofs in its blame phase name the deviating party. Neither is
+// implemented here; Exhibit 7 describes them.
 export type Phase5Checks = {
   /** Σ kᵢ·R, compressed hex. Must equal G. */
   kR: string;
@@ -60,6 +64,8 @@ export type Phase5Checks = {
 // secret is never assembled in one place.
 export type SignResult = {
   cheat: boolean;
+  /** Party 2 answered Phase 5 with points made from Party 1's, not from its own shares. */
+  fakePoints: boolean;
   Gamma1: string;
   Gamma2: string;
   delta1: bigint; // P1's additive share of δ = k·γ
@@ -379,11 +385,14 @@ export const makeParty = async (): Promise<Party> => {
 export const gg20Sign = (
   d: { p1: Party; p2: Party; jointPub: string },
   digest: Uint8Array,
-  cheat = false
+  cheat = false,
+  fakePoints = false
 ): SignResult => {
   const { p1, p2 } = d;
 
-  // Round 1 — each party samples nonce shares kᵢ, γᵢ and commits Γᵢ = γᵢ·G.
+  // Round 1 — each party samples nonce shares kᵢ, γᵢ and publishes Γᵢ = γᵢ·G.
+  // GG20 first broadcasts a hash commitment to Γᵢ and opens it only once δ is
+  // known; that commitment is left out here, and Exhibit 4 says so.
   const k1 = randomScalar();
   const g1 = randomScalar();
   const k2 = randomScalar();
@@ -419,9 +428,14 @@ export const gg20Sign = (
   if (r === 0n) throw new Error('r = 0 (negligible) — restart signing');
 
   // Check both identities before computing any signature share.
-  const kRPoint = mulSafe(R, k1).add(mulSafe(R, k2));
-  const sigmaRPoint = mulSafe(R, sigma1).add(mulSafe(R, sigma2));
   const jointPubPoint = secp256k1.Point.fromHex(d.jointPub);
+  const kR1 = mulSafe(R, k1);
+  const sigmaR1 = mulSafe(R, sigma1);
+  // A dishonest P2 that sees P1's points first can send whatever makes the sums right.
+  const kR2 = fakePoints ? BASE.subtract(kR1) : mulSafe(R, k2);
+  const sigmaR2 = fakePoints ? jointPubPoint.subtract(sigmaR1) : mulSafe(R, sigma2);
+  const kRPoint = kR1.add(kR2);
+  const sigmaRPoint = sigmaR1.add(sigmaR2);
   const kROk = kRPoint.equals(BASE);
   const sigmaROk = sigmaRPoint.equals(jointPubPoint);
   const checks: Phase5Checks = {
@@ -433,7 +447,7 @@ export const gg20Sign = (
   };
 
   const transcript = {
-    cheat, Gamma1: hex(Gamma1.toBytes(true)), Gamma2: hex(Gamma2.toBytes(true)),
+    cheat, fakePoints, Gamma1: hex(Gamma1.toBytes(true)), Gamma2: hex(Gamma2.toBytes(true)),
     delta1, delta2, delta, sigma1, sigma2, R: Rhex, r, checks
   };
   if (!checks.ok) {

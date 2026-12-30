@@ -43,6 +43,7 @@ type DkgState = {
 type SignState = {
   message: string;
   cheat: boolean;
+  fakePoints: boolean;
   result?: SignResult;
   resultMessage?: string;
   verifyEcho?: string;
@@ -85,7 +86,8 @@ const state: {
   dkg: {},
   sign: {
     message: 'Transfer 2.75 BTC to cold vault #7',
-    cheat: false
+    cheat: false,
+    fakePoints: false
   },
   mta: { step: 0 },
   zk: {}
@@ -302,14 +304,16 @@ const renderPhase5 = (res: SignResult | undefined): string => {
   return `
     <div class="phase5" role="group" aria-label="GG20 Phase-5 consistency checks">
       <h3 class="p5-head">Phase 5 — the protocol's own consistency checks</h3>
-      <p class="plain-lead">Each party multiplies <em>its own</em> share into R and broadcasts only the resulting curve point — recovering the share from it would be a discrete log, so nothing secret leaves anyone. Both identities hold exactly when every party used the γᵢ it committed to:</p>
+      <p class="plain-lead">Each party multiplies <em>its own</em> share into R and broadcasts only the resulting curve point — recovering the share from it would be a discrete log, so nothing secret leaves anyone. An honest run satisfies both identities. A party that used another γᵢ in the MtA breaks them, <strong>if it reports its own points truthfully</strong>. GG20 asks for a zero-knowledge proof with each point to make sure of that; this demo does not, so a party can fake its points (second box above).</p>
       ${row('Σ kᵢ·R', 'G (the generator)', res?.checks.kR, res?.checks.kROk)}
       ${row('Σ σᵢ·R', 'X (the wallet public key)', res?.checks.sigmaR, res?.checks.sigmaROk)}
-      <p class="mono p5-verdict ${res === undefined ? '' : res.checks.ok ? 'ok' : 'danger'}" role="status">${
+      <p class="mono p5-verdict ${res === undefined ? '' : res.checks.ok && res.verified ? 'ok' : 'danger'}" role="status">${
         res === undefined
           ? 'Pending — run signing above'
           : res.checks.ok
-            ? '✓ both identities hold — the protocol proceeds to release s₁ and s₂'
+            ? res.fakePoints && res.cheat
+              ? '✓ both identities hold, but Party 2 faked its points: it sent G − k₁·R and X − σ₁·R. Party 1 releases s₁, and the signature fails.'
+              : '✓ both identities hold — the protocol proceeds to release s₁ and s₂'
             : '✗ abort: the deviation is caught here, before any sᵢ is released'
       }</p>
     </div>`;
@@ -343,13 +347,13 @@ const rerender = (): void => {
     <div class="cl-hero">
       <div class="cl-hero-main">
         <h1 class="cl-hero-title">GG20 Wallet</h1>
-        <p class="cl-hero-sub">Threshold ECDSA · 2-of-n MPC · secp256k1</p>
+        <p class="cl-hero-sub">Threshold ECDSA · 2-of-2 MPC · secp256k1</p>
         <p class="cl-hero-desc">
           Run a faithful 2-of-2 GG20 signer that produces one standard secp256k1 signature via real Paillier encryption and MtA share conversion — the full private key is never reconstructed.
         </p>
         <p class="banner">
           🔬 Educational sizes: Paillier uses 1024-bit n (production: ≥2048-bit). The cryptographic
-          <em>logic</em> is the genuine GG20 protocol — only the key sizes and the ZK proof layer are scaled down.
+          <em>logic</em> of key generation, MtA and signing is GG20's; the key sizes are smaller, and most of its commitments and ZK proofs are left out.
         </p>
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
@@ -411,11 +415,11 @@ const rerender = (): void => {
               <tr><th scope="row">Setup complexity</th><td>Moderate (VSS)</td><td>High (DKG + Paillier)</td></tr>
               <tr><th scope="row">Signing rounds</th><td>2</td><td>3+</td></tr>
               <tr><th scope="row">Identifiable abort</th><td>✓ (RFC 9591)</td><td>✓ (GG20)</td></tr>
-              <tr><th scope="row">Deployed in</th><td>Research, some L1s</td><td>Fireblocks, Coinbase, ZenGo</td></tr>
+              <tr><th scope="row">Deployed in</th><td>Several Schnorr and EdDSA systems</td><td>Custody wallets, now often with successors (Exhibit 8)</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="callout"><strong>Why this matters:</strong> most major assets remain secp256k1/ECDSA, so institutional MPC custody depends on GG20-style threshold ECDSA.</div>
+        <div class="callout"><strong>Why this matters:</strong> most major assets remain secp256k1/ECDSA, so institutional MPC custody depends on threshold ECDSA such as GG20 and its successors.</div>
         <p><a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/" target="_blank" rel="noreferrer">For threshold Schnorr (FROST), see the dedicated demo</a>.</p>
       </section>
 
@@ -470,7 +474,7 @@ const rerender = (): void => {
         <h2 id="ex4-heading">Exhibit 4 — GG20 Threshold Signing (faithful, no key reconstruction)</h2>
         ${ready ? '' : '<p class="warn" role="status">Complete Exhibit 3 (both parties + joint key) to enable signing.</p>'}
         <ol class="flow">
-          <li><strong>Round 1:</strong> P1 picks (${sym('k', 'k₁')}, ${sym('γ', 'γ₁')}), P2 picks (${sym('k', 'k₂')}, ${sym('γ', 'γ₂')}); each reveals ${sym('Γ', 'Γᵢ')} = γᵢ·G.</li>
+          <li><strong>Round 1:</strong> P1 picks (${sym('k', 'k₁')}, ${sym('γ', 'γ₁')}), P2 picks (${sym('k', 'k₂')}, ${sym('γ', 'γ₂')}); each publishes ${sym('Γ', 'Γᵢ')} = γᵢ·G.</li>
           <li><strong>Round 2:</strong> MtA over Paillier converts the cross-products into additive shares of ${sym('δ', 'δ = k·γ')} and ${sym('σ', 'σ = k·x')} — <em>this is the step the diagram below unpacks.</em></li>
           <li><strong>Round 3:</strong> reveal ${sym('δ')}, set ${sym('R')} = δ⁻¹·Γ = k⁻¹·G, each party computes sᵢ = ${sym('e')}·kᵢ + ${sym('r')}·σᵢ; output ${sym('s')} = s₁ + s₂.</li>
         </ol>
@@ -495,6 +499,10 @@ const rerender = (): void => {
           <input id="cheat" type="checkbox" ${s.cheat ? 'checked' : ''} ${ready ? '' : 'disabled'} />
           Simulate a malicious Party 2 (commit Γ₂ inconsistent with the γ₂ used in MtA)
         </label>
+        <label class="check">
+          <input id="fake-points" type="checkbox" ${s.fakePoints ? 'checked' : ''} ${ready ? '' : 'disabled'} />
+          Party 2 also fakes its Phase-5 points (it waits for Party 1's points and sends G − k₁·R and X − σ₁·R)
+        </label>
         <div class="controls">
           <button id="sign-run" type="button" ${ready ? '' : 'disabled'}>Run GG20 signing (all rounds)</button>
           <button id="sign-verify" type="button" ${res?.signatureHex ? '' : 'disabled'}>Verify with @noble/curves</button>
@@ -502,7 +510,7 @@ const rerender = (): void => {
         </div>
         <p class="plain-lead">The result below is laid out as a <strong>party diagram</strong>: each value sits in the column of the party that physically holds it. The centre lane is the public/broadcast channel — only values there ever leave a party. Notice ${sym('σ', 'σ₁')} and ${sym('σ', 'σ₂')} never do.</p>
         <div aria-live="polite" aria-atomic="true">
-          ${res ? `<p>Last signing run for <code>${esc(JSON.stringify(s.resultMessage))}</code>. ${res.cheat ? 'Inconsistent commitment selected.' : 'Honest commitments selected.'}</p>` : ''}
+          ${res ? `<p>Last signing run for <code>${esc(JSON.stringify(s.resultMessage))}</code>. ${res.cheat ? 'Inconsistent commitment selected.' : 'Honest commitments selected.'}${res.fakePoints ? ' Faked Phase-5 points selected.' : ''}</p>` : ''}
           ${renderPartyDiagram(res)}
           ${renderPhase5(res)}
           <p class="mono verify-line" role="status">Verification: ${
@@ -519,7 +527,7 @@ const rerender = (): void => {
         <div class="callout"><strong>🔒 The key claim, made testable:</strong> nowhere in the code is x₁+x₂ or k₁+k₂ ever computed during signing. P1 holds σ₁, P2 holds σ₂, and s = s₁ + s₂ where each sᵢ is computed locally. The self-test proves 25 such signatures verify against the public key.</div>
         ${honesty(
           'Real MtA over 1024-bit Paillier, the genuine δ = k·γ nonce-inversion (R = δ⁻¹·Γ = k⁻¹·G), the two GG18/GG20 Phase-5 identities evaluated on every run, and an output that verifies as an ordinary secp256k1 signature. The abort verdict is derived from those identities, not from knowing which toggle you set.',
-          'The ZK proofs that accompany each Phase-5 broadcast are omitted, so a deviation is detected but not cryptographically attributed to a party; δ is revealed in the clear as in the protocol.'
+          'The ZK proofs that accompany each Phase-5 broadcast are omitted. A deviation is therefore detected only when the deviating party reports its points truthfully (the second box shows the gap), and it is not attributed to a party. The hash commitments that GG20 makes to each Γᵢ and opens only after δ is known, and its commitments to σᵢ, are left out too. δ is revealed in the clear as in the protocol.'
         )}
       </section>
 
@@ -548,7 +556,7 @@ const rerender = (): void => {
             </tbody>
           </table>
         </div>
-        <div class="callout">Why this matters: custody platforms can detect and attribute protocol deviation instead of silently exposing key material. Try the "malicious Party 2" toggle in Exhibit 4 to see detection in action.</div>
+        <div class="callout">Why this matters: with all its proofs in place, the protocol can detect and attribute a deviation before key material is exposed. Try the two Party 2 boxes in Exhibit 4 to see a detection, and to see one that the missing proofs let through.</div>
       </section>
 
       <section class="exhibit" id="exhibit-6" aria-labelledby="ex6-heading">
@@ -587,11 +595,11 @@ const rerender = (): void => {
         <p>In the σ = k·x phase, the value being multiplied is a <em>committed key share</em> xᵢ with public point Xᵢ = xᵢ·G. MtA-with-check augments the range proof of Exhibit 6 with one extra equation proving the <em>same</em> m satisfies Xᵢ = m·G — so a party cannot use one value in the EC commitment and a different one inside Paillier. <em>Status here: range proof implemented (Exhibit 6); the DL-binding equation is described but not wired into the signing path.</em></p>
         <div class="math" tabindex="0" role="group" aria-label="MtA discrete-log binding check">Extra commitment: û = m·G (curve point);  extra check: s₁·G ≟ û + e·Xᵢ</div>
         <h3>3. Phase-5 consistency checks on R</h3>
-        <p>Once R = δ⁻¹·Γ is formed, and <em>before</em> any party releases its sᵢ, each party broadcasts kᵢ·R and σᵢ·R — curve points, not scalars, so no share is revealed. The others then check two identities that hold only if everyone used the γᵢ they committed to as Γᵢ. A mismatch (exactly what the "malicious Party 2" toggle in Exhibit 4 induces) aborts the round. <em>Status here: implemented and evaluated on every signing run — see the Phase-5 panel in Exhibit 4.</em></p>
+        <p>Once R = δ⁻¹·Γ is formed, and <em>before</em> any party releases its sᵢ, each party broadcasts kᵢ·R and σᵢ·R — curve points, not scalars, so no share is revealed. The others then check two identities. A party that used a γᵢ other than the one behind its Γᵢ breaks them. A mismatch (exactly what the "malicious Party 2" toggle in Exhibit 4 induces) aborts the round. GG20 sends a zero-knowledge proof with each point, so that a party cannot send a point made to fit the sum. <em>Status here: the two identities are evaluated on every signing run (the Phase-5 panel in Exhibit 4); the proofs are not implemented, and the second box in Exhibit 4 shows what that permits.</em></p>
         <div class="math" tabindex="0" role="group" aria-label="Phase-5 consistency checks">Σ kᵢ·R ≟ G   (since Σkᵢ = k and R = k⁻¹·G)      Σ σᵢ·R ≟ X   (since Σσᵢ = k·x)</div>
         <h3>4. Type-5 and Type-7 aborts (attribution)</h3>
         <p>If the final signature fails, GG20 runs a blame phase: parties reveal additional commitments and ZK proofs so honest parties agree on the single cheating identity. The "type-5"/"type-7" labels refer to the protocol phase whose proof failed. This is the step that turns <em>detection</em> into <em>identification</em>. <em>Status here: described, not implemented — faithful attribution needs every preceding proof in place.</em></p>
-        <div class="callout">The honest takeaway: detection (does the protocol output a valid signature?) is cheap and real in this demo. Attribution (who cheated?) requires the full proof stack above; we implement its keystone — the range proof — and document the rest rather than fake it.</div>
+        <div class="callout">The honest takeaway: telling that a run failed (does the protocol output a valid signature?) is cheap and real in this demo. Stopping before a share is released needs truthful Phase-5 points, and GG20 proves those. Attribution (who cheated?) requires the full proof stack above; we implement its keystone — the range proof — and document the rest rather than fake it.</div>
         <div class="table-wrap" tabindex="0" role="group" aria-labelledby="t-proof-obligations-caption">
           <table>
             <caption id="t-proof-obligations-caption">Proof obligations in production GG20 vs. this demo</caption>
@@ -600,6 +608,7 @@ const rerender = (): void => {
               <tr><th scope="row">secp256k1 + Paillier + MtA</th><td>Joint signing without key reconstruction</td><td>✓ implemented</td></tr>
               <tr><th scope="row">MtA range proof</th><td>Prevent out-of-range / wraparound</td><td>✓ implemented (Exhibit 6)</td></tr>
               <tr><th scope="row">Phase-5 checks (Σkᵢ·R, Σσᵢ·R)</th><td>Detect a deviating party before sᵢ is released</td><td>✓ implemented (Exhibit 4)</td></tr>
+              <tr><th scope="row">Proofs with the Phase-5 points</th><td>Stop a party from sending points made to fit the sums</td><td>○ described</td></tr>
               <tr><th scope="row">Paillier–Blum proof</th><td>Well-formed modulus</td><td>○ assumed honest</td></tr>
               <tr><th scope="row">MtA DL-binding</th><td>Tie Paillier value to Xᵢ</td><td>○ described</td></tr>
               <tr><th scope="row">Type-5/7 blame phase</th><td>Attribute the cheater</td><td>○ described</td></tr>
@@ -611,10 +620,10 @@ const rerender = (): void => {
       <section class="exhibit" id="exhibit-8" aria-labelledby="ex8-heading" role="region">
         <h2 id="ex8-heading">Exhibit 8 — Threshold ECDSA in Production</h2>
         <h3>Deployment snapshots</h3>
+        <p>These products use threshold ECDSA. They do not all use GG20.</p>
         <ul>
-          <li><strong>Fireblocks:</strong> institutional MPC custody, threshold ECDSA variants at production scale.</li>
-          <li><strong>Coinbase MPC wallet:</strong> consumer 2-of-2 style architecture (device + service share).</li>
-          <li><strong>ZenGo:</strong> seedless UX with threshold signing and user-device share controls.</li>
+          <li><strong>Fireblocks:</strong> institutional MPC custody. Its own protocol is <a href="https://www.fireblocks.com/bitforge" target="_blank" rel="noreferrer">MPC-CMP</a>, a successor in the CGGMP line, not GG20.</li>
+          <li><strong>Coinbase and ZenGo:</strong> two-party wallets (device + service share). The same page lists both with the Lindell 2017 two-party protocol, not GG20, at the time of the 2023 BitForge disclosure.</li>
           <li><strong>Curv / PayPal:</strong> enterprise MPC custody architecture adopted in PayPal's stack.</li>
         </ul>
         <h3>Why MPC over multisig</h3>
@@ -683,7 +692,7 @@ const bindEvents = (): void => {
     const c1 = paillierEncrypt(7n, key);
     const c2 = paillierEncrypt(3n, key);
     const m = paillierDecrypt(mod(c1 * c2, key.nsq), key);
-    state.paillierDemo.addOutput = `Dec(Enc(7)·Enc(3)) = ${m} = 7+3 ✓`;
+    state.paillierDemo.addOutput = `Dec(Enc(7)·Enc(3)) = ${m} ${m === 10n ? '= 7+3 ✓' : '≠ 7+3 ✗'}`;
     rerender();
   });
 
@@ -691,7 +700,7 @@ const bindEvents = (): void => {
     const key = state.paillierDemo.keypair;
     if (!key) return;
     const m = paillierDecrypt(modPow(paillierEncrypt(5n, key), 4n, key.nsq), key);
-    state.paillierDemo.scalarOutput = `Dec(Enc(5)⁴) = ${m} = 5·4 ✓`;
+    state.paillierDemo.scalarOutput = `Dec(Enc(5)⁴) = ${m} ${m === 20n ? '= 5·4 ✓' : '≠ 5·4 ✗'}`;
     rerender();
   });
 
@@ -717,6 +726,7 @@ const bindEvents = (): void => {
     // Open commitments: verify each revealed Xᵢ matches its earlier hash commitment.
     const ok1 = (await sha256Hex(p1.X)) === p1.commitment;
     const ok2 = (await sha256Hex(p2.X)) === p2.commitment;
+    if (p1 !== state.dkg.p1 || p2 !== state.dkg.p2) return;
     if (!ok1 || !ok2) {
       state.dkg.selfCheck = '✗ Commitment mismatch — aborting DKG.';
       state.dkg.jointPub = undefined;
@@ -769,16 +779,20 @@ const bindEvents = (): void => {
     state.sign.cheat = (e.currentTarget as HTMLInputElement).checked;
   });
 
+  document.querySelector<HTMLInputElement>('#fake-points')?.addEventListener('change', (e) => {
+    state.sign.fakePoints = (e.currentTarget as HTMLInputElement).checked;
+  });
+
   document.querySelector<HTMLButtonElement>('#sign-run')?.addEventListener('click', async () => {
     const { p1, p2, jointPub } = state.dkg;
     if (!p1 || !p2 || !jointPub) return;
     state.sign.verifyEcho = undefined;
     state.sign.verifyEchoOk = undefined;
-    const { message, cheat } = state.sign;
+    const { message, cheat, fakePoints } = state.sign;
     try {
       const digest = await sha256Bytes(message);
       if (p1 !== state.dkg.p1 || p2 !== state.dkg.p2 || jointPub !== state.dkg.jointPub) return;
-      state.sign.result = gg20Sign({ p1, p2, jointPub }, digest, cheat);
+      state.sign.result = gg20Sign({ p1, p2, jointPub }, digest, cheat, fakePoints);
       state.sign.resultMessage = message;
     } catch (err) {
       state.sign.result = undefined;
@@ -820,6 +834,7 @@ const bindEvents = (): void => {
     const { c, r } = paillierEncryptWithR(m, pk);
     const proof = await proveRange(m, r, c, pk, aux);
     const verdict = await verifyRange(proof, c, pk, aux);
+    if (pk !== state.zk.pk || aux !== state.zk.aux || state.zk.generating) return; // a new setup replaced this run
     state.zk[slot] = { m, c, proof, verdict };
     rerender();
   };

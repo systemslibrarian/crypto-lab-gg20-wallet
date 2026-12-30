@@ -370,6 +370,23 @@ test('malicious Party 2 aborts in Phase 5, says why, and the verdict follows the
   expect(G_COMPRESSED.startsWith(kR2)).toBe(true);
 });
 
+test('faked Phase-5 points pass both checks, and the page says that the signature fails', async ({ page }) => {
+  await buildWallet(page);
+  await page.locator('#cheat').check();
+  await page.locator('#fake-points').check();
+  await runSigning(page);
+  for (const i of [0, 1]) await expect(page.locator('.p5-row').nth(i)).toContainText('✓ holds');
+  await expect(page.locator('.p5-verdict')).toContainText('Party 2 faked its points');
+  await expect(page.locator('.p5-verdict')).toHaveClass(/danger/);
+  await expect(page.locator('[role="alert"]')).toHaveCount(0);
+  await expect(pdValue(page, 's₁ =')).not.toHaveText('Withheld');
+  await expect(page.locator('.verify-line')).toContainText('✗ invalid');
+
+  await page.locator('#fake-points').uncheck();
+  await runSigning(page);
+  await expect(page.locator('[role="alert"]')).toContainText('Signing aborted');
+});
+
 test('re-verifying against an edited message reports false — and is styled as a failure', async ({
   page,
 }) => {

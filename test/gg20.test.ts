@@ -191,6 +191,23 @@ test('only runs passing both Phase-5 checks produce a verifiable signature', asy
   }
 });
 
+test('without proofs, Party 2 can fake its Phase-5 points: both checks pass and the signature fails', async () => {
+  const p1 = await makeParty();
+  const p2 = await makeParty();
+  const jointPub = pointAddHex(p1.X, p2.X);
+  const digest = await sha256Bytes('faked points');
+  const res = gg20Sign({ p1, p2, jointPub }, digest, true, true);
+  assert.equal(res.checks.kROk, true);
+  assert.equal(res.checks.sigmaROk, true);
+  assert.equal(res.checks.sigmaR, jointPub);
+  assert.equal(res.abortReason, undefined);
+  assert.equal(typeof res.s1, 'bigint', 'Party 1 has released its share');
+  assert.equal(res.verified, false);
+  assert.equal(verifySignature(res.signatureHex, digest, jointPub), false);
+  // An otherwise honest run gives the same points either way, so nothing changes.
+  assert.equal(gg20Sign({ p1, p2, jointPub }, digest, false, true).verified, true);
+});
+
 test('ZK range proof: honest in-range value verifies', async () => {
   const pk = paillierKeygen(512);
   const aux = setupRangeProofAux(512);

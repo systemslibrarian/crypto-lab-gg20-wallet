@@ -435,6 +435,13 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#sign-verify')).toBeDisabled();
   await scan(page, `${theme} / identifiable abort`);
 
+  // The same deviation with faked Phase-5 points: both checks pass, the signature fails.
+  await page.locator('#fake-points').check();
+  await page.locator('#sign-run').click();
+  await expect(page.locator('.verify-line')).toContainText('✗ invalid');
+  await scan(page, `${theme} / faked phase-5 points`);
+  await page.locator('#fake-points').uncheck();
+
   await page.locator('#cheat').uncheck();
   await page.locator('#sign-run').click();
   await expect(page.locator('.verify-line')).toContainText('valid standard ECDSA');
